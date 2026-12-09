@@ -28,8 +28,8 @@ def selftest():
     settings = core.merged({"trim_head": 0.2, "trim_tail": 0.2, "speed": 125, "logo_on": True,
                             "logo_path": str(work / "logo.jpg"), "music_on": True,
                             "music_dir": str(work / "music"),
-                            "text1": {"on": True, "text": "Giá sốc hôm nay!"},
-                            "text2": {"on": True, "text": "Bấm giỏ hàng để mua"}})
+                            "texts": [{"text": "Giá sốc hôm nay!"}, {"text": "Bấm giỏ hàng để mua", "from_end": True},
+                                      {"text": "Suốt video", "whole": True, "opacity": 60}]})
     queue = jobs.JobQueue(lambda: 2, lambda: "cpu")
     out = str(work / "out" / "Video_01.mp4")
     queue.add(clips, settings, out)
@@ -51,7 +51,7 @@ def main():
     from PySide6.QtNetwork import QLocalServer, QLocalSocket
     from PySide6.QtWidgets import QApplication
     from app import core
-    from app.ui import MainWindow, STYLE, dark_palette
+    from app.ui import MainWindow, build_style, light_palette, check_icon
     app = QApplication(sys.argv)
     paths = [os.path.abspath(a) for a in sys.argv[1:] if os.path.exists(a)]
     name = "GhepVideo-" + os.environ.get("USERNAME", "user")
@@ -67,8 +67,8 @@ def main():
     icon = Path(getattr(sys, "_MEIPASS", core.app_dir())) / "icon.ico"
     app.setWindowIcon(QIcon(str(icon)))
     app.setStyle("Fusion")
-    app.setPalette(dark_palette())
-    app.setStyleSheet(STYLE)
+    app.setPalette(light_palette())
+    app.setStyleSheet(build_style(check_icon()))
     window = MainWindow()
 
     def incoming():
